@@ -440,7 +440,7 @@ function logEvent(kind, step, result, ms, detail){
 function flushLog(){
   if (!LOGQ.length) return;
   var items = LOGQ.splice(0, 20);
-  call('clientLog', { items: items, device: deviceName(), page: B.api ? 'แอป GitHub' : 'ลิงก์ Google' }, { quiet: true, nolog: true, token: S.token || lsGet('hr_kiosk') || '' }).catch(function(){});
+  call('clientLog', { items: items, device: deviceName(), page: (B.api ? 'แอป GitHub' : 'ลิงก์ Google') + ' ' + (B.version || '') }, { quiet: true, nolog: true, token: S.token || lsGet('hr_kiosk') || '' }).catch(function(){});
 }
 setInterval(flushLog, 12000);
 window.addEventListener('pagehide', flushLog);
@@ -859,6 +859,8 @@ PAGES.home = function(){
   var v = shell('', { noTop: true });
   v.innerHTML = '<div class="empty"><div class="spin" style="margin:auto"></div></div>';
   return call('home', {}, { quiet: true }).then(function(h){
+    /* แอปที่ค้างรุ่นเก่าอยู่ในเครื่อง: โหลดรุ่นใหม่ให้เองครั้งเดียวต่อรุ่น */
+    try { if (B.api && h.appVersion && B.version && h.appVersion !== B.version && sessionStorage.getItem('hr_upd') !== h.appVersion && !document.querySelector('.sblscan')) { sessionStorage.setItem('hr_upd', h.appVersion); location.replace(location.pathname + '?u=' + Date.now()); return; } } catch (xu) {}
     warmFace(); S.home = h; h.newsUnread = h.news.filter(function(n){ return n.at > lsGet('hr_newsSeen'); }).length || '';
     v = shell('', { noTop: true });
     /* กะ 2 ช่วง (เช่น พนักงานรถรับส่ง): ช่วงบ่ายใช้ช่องเวลาเข้า-ออกชุดที่ 2 ปุ่มเดิมจึงกดได้อีกรอบ */
